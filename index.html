@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lenadelice</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+  <meta name="theme-color" content="#1f2937" />
+</head>
+
+<body class="flex flex-col min-h-screen bg-gray-900 text-white">
+
+<!-- Navigation -->
+<nav class="bg-gray-800">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+      <div class="flex items-center">
+        <img class="h-8 w-auto mr-2" src="lena.jpg" alt="Lenadelice">
+        <span class="text-white font-bold text-xl">LenaDelice</span>
+      </div>
+      <div class="hidden md:flex space-x-4">
+        <a href="propos.php" class="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm">À propos</a>
+        <a href="https://wa.me/228XXXXXXXX" target="_blank" class="text-green-400 hover:text-green-300 px-3 py-2 text-sm">WhatsApp</a>
+      </div>
+      <div class="md:hidden">
+        <button id="menu-toggle" class="text-gray-300 hover:text-white focus:outline-none">☰</button>
+      </div>
+    </div>
+  </div>
+  <div id="mobile-menu" class="hidden md:hidden px-4 pb-4">
+    <a href="propos.php" class="block text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm">À propos</a>
+    <a href="https://wa.me/228XXXXXXXX" target="_blank" class="block text-green-400 hover:text-green-300 px-3 py-2 text-sm">WhatsApp</a>
+  </div>
+</nav>
+
+<div x-data="{
+  activeSlide: 0,
+  slides: [
+    {
+      image: 'index/quatre.jpg',
+      title: 'Rencontrez nos chefs passionnés',
+      subtitle: 'Des experts culinaires qui mettent leur cœur dans chaque plat'
+    },
+    {
+      image: 'index/trois.jpg',
+      title: 'L’art de cuisiner avec le sourire',
+      subtitle: 'Chez LenaDelice, la bonne humeur est un ingrédient essentiel'
+    },
+    {
+      image: 'index/deux.jpg',
+      title: 'Une équipe dévouée à votre satisfaction',
+      subtitle: 'Service traiteur, plats à emporter ou livraison — toujours avec le sourire'
+    }
+  ],
+  init() {
+    setInterval(() => {
+      this.activeSlide = (this.activeSlide + 1) % this.slides.length;
+    }, 5000); // change toutes les 5 secondes
+  }
+}" class="relative w-full aspect-[16/9] overflow-hidden mt-4 rounded-lg shadow-lg">
+
+  <template x-for="(slide, index) in slides" :key="index">
+  <div x-show="activeSlide === index"
+       class="absolute inset-0 transition-opacity duration-700 ease-in-out"
+       x-transition:enter="opacity-0"
+       x-transition:enter-end="opacity-100">
+
+    <!-- Image de fond culinaire floutée -->
+    <img src="index/arriere.jpg" alt="Fond culinaire"
+         class="absolute inset-0 w-full h-full object-cover blur-md brightness-50 z-0" />
+
+    <!-- Image principale par-dessus -->
+    <img :src="slide.image" alt="Chef souriant"
+         class="absolute inset-0 w-full h-full object-contain z-10" />
+
+    <!-- Texte et bouton -->
+    <div class="absolute inset-0 bg-black bg-opacity-50 flex flex-col items-center justify-center text-center px-4 z-20">
+      <h2 class="text-white text-2xl md:text-4xl font-bold mb-2" x-text="slide.title"></h2>
+      <p class="text-white text-base md:text-lg mb-4" x-text="slide.subtitle"></p>
+      <a href="menu.php"
+         class="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-6 py-2 rounded-full transition">
+         Voir le menu
+      </a>
+    </div>
+
+  </div>
+</template>
+
+
+  <!-- Controls -->
+  <button @click="activeSlide = (activeSlide - 1 + slides.length) % slides.length"
+          class="absolute left-2 md:left-4 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-50 hover:bg-opacity-80 text-black px-3 py-1 rounded-full text-xl">
+    ◀
+  </button>
+  <button @click="activeSlide = (activeSlide + 1) % slides.length"
+          class="absolute right-2 md:right-4 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-50 hover:bg-opacity-80 text-black px-3 py-1 rounded-full text-xl">
+    ▶
+  </button>
+
+  <!-- Indicators -->
+  <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2">
+    <template x-for="(slide, index) in slides" :key="index">
+      <div @click="activeSlide = index"
+           :class="{'bg-white': activeSlide === index, 'bg-gray-400': activeSlide !== index}"
+           class="w-3 h-3 rounded-full cursor-pointer transition-all duration-300"></div>
+    </template>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-gray-900 text-gray-300 text-center py-6 mt-auto">
+  <p class="text-sm sm:text-base tracking-wide">
+    &copy; 2025 <span class="font-semibold text-white">Lenadelice</span>. Tous droits réservés.
+  </p>
+</footer>
+
+<!-- Scripts -->
+<script>
+  document.getElementById('menu-toggle').addEventListener('click', () => {
+    const menu = document.getElementById('mobile-menu');
+    menu.classList.toggle('hidden');
+  });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/service.js')
+      .then(function(registration) {
+        console.log('Service worker enregistré avec succès :', registration);
+      })
+      .catch(function(error) {
+        console.log('Erreur lors de l’enregistrement du service worker :', error);
+      });
+  }
+</script>
+
+</body>
+</html>
